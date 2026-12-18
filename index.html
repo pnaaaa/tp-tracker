@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP Tracker - Bahasa Inggeris</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+  body{margin:0;background:#FFF7ED;color:#1F2937;padding:16px}
+  h1{font-size:22px;margin:0} p{color:#6B7280;font-size:14px}
+  .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:14px}
+  label{font-size:13px;font-weight:700;display:block;margin:10px 0 5px}
+  input,select{width:100%;padding:11px;border:1px solid #E5E7EB;border-radius:10px;font-size:15px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+  .primary{background:#EA580C;color:#fff;width:100%}
+  .ghost{background:#F3F4F6}
+  .small{padding:8px 10px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+  th,td{border-bottom:1px solid #EEE;padding:8px;text-align:left}
+  th{background:#FFF7ED;position:sticky;top:0}
+  .wrap{overflow:auto}
+  select.tp{padding:8px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .stat{background:#FFF7ED;border-radius:12px;padding:12px;text-align:center}
+  .stat b{font-size:22px;display:block}
+  @media print{body{padding:0} .no-print{display:none!important} .card{box-shadow:none}}
+</style>
+</head>
+<body>
+<h1>📚 TP Tracker - Bahasa Inggeris</h1>
+<p>Main Skill sahaja yang dinilai. Complementary Skill tak perlu tick TP.</p>
+<div class="card no-print">
+  <div class="row">
+    <div><label>Nama Cikgu</label><input id="teacher" placeholder="Cikgu Pinaaa"></div>
+    <div><label>Kelas</label><input id="kelas" placeholder="cth: 3 Kenanga"></div>
+  </div>
+  <div class="row3">
+    <div><label>Tahun</label><select id="tahun"><option>Tahun 1</option><option>Tahun 2</option><option selected>Tahun 3</option><option>Tahun 4</option><option>Tahun 5</option><option>Tahun 6</option></select></div>
+    <div><label>Unit</label><select id="unit"><option>Unit 1 - Welcome</option><option selected>Unit 2 - Our World</option><option>Unit 3 - Let's Play</option><option>Unit 4 - My Family</option><option>Unit 5 - My Friends</option><option>Unit 6 - Food</option><option>Unit 7 - Animals</option><option>Unit 8 - School</option><option>Unit 9 - Weather</option><option>Unit 10 - Stories</option></select></div>
+    <div><label>Tarikh</label><input type="date" id="tarikh"></div>
+  </div>
+  <label>Tambah Nama Murid</label>
+  <div class="row"><input id="newName" placeholder="cth: Ali bin Abu"><button class="primary" onclick="addStudent()">+ Tambah Murid</button></div>
+</div>
+<div class="card"><div class="stats">
+  <div class="stat"><span>Jumlah Murid</span><b id="total">0</b></div>
+  <div class="stat"><span>Perlu Intervensi (TP 1-2)</span><b id="needHelp" style="color:#DC2626">0</b></div>
+  <div class="stat"><span>Dah Kuasai (TP 4-6)</span><b id="good" style="color:#16A34A">0</b></div>
+</div></div>
+<div class="card"><div class="wrap"><table>
+<thead><tr><th>Bil</th><th>Nama Murid</th><th>Listening</th><th>Speaking</th><th>Reading</th><th>Writing</th><th>Language Arts</th><th class="no-print">Padam</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table></div>
+<p style="font-size:12px">Tip: TP 1 = Belum kuasai, TP 2 = Perlu bimbingan, TP 3 = Sederhana, TP 4 = Kuasai, TP 5 = Kuasai baik, TP 6 = Cemerlang.</p>
+</div>
+<div class="card no-print" style="display:flex;gap:10px">
+  <button class="ghost" onclick="window.print()">🖨️ Print / Save PDF</button>
+  <button class="ghost" onclick="clearAll()">Padam Semua</button>
+  <button class="primary" style="width:auto" onclick="save()">💾 Save</button>
+</div>
+<script>
+let students = JSON.parse(localStorage.getItem('tp_bi')||'[{"name":"Ali bin Abu","tp":["4","3","5","4",""]}, {"name":"Siti binti Ali","tp":["5","5","4","5","4"]}]');
+function tpSelect(v,i,s){let o='<option value="">-</option>';for(let n=1;n<=6;n++)o+=`<option ${v==n?'selected':''}>${n}</option>`;return `<select class="tp" onchange="update(${i},${s},this.value)">${o}</select>`}
+function render(){let h='';students.forEach((st,i)=>{h+=`<tr><td>${i+1}</td><td><b>${st.name}</b></td><td>${tpSelect(st.tp[0],i,0)}</td><td>${tpSelect(st.tp[1],i,1)}</td><td>${tpSelect(st.tp[2],i,2)}</td><td>${tpSelect(st.tp[3],i,3)}</td><td>${tpSelect(st.tp[4],i,4)}</td><td class="no-print"><button class="ghost small" onclick="del(${i})">✕</button></td></tr>`});document.getElementById('tbody').innerHTML=h||'<tr><td colspan="8" style="text-align:center;padding:20px">Belum ada murid. Tambah nama kat atas.</td></tr>';document.getElementById('total').textContent=students.length;let low=0,high=0;students.forEach(s=>{s.tp.forEach(t=>{if(t==1||t==2)low++;if(t>=4)high++})});document.getElementById('needHelp').textContent=low;document.getElementById('good').textContent=high}
+function update(i,s,v){students[i].tp[s]=v;render()}
+function addStudent(){let n=document.getElementById('newName').value.trim();if(!n)return alert('Isi nama dulu');students.push({name:n,tp:['','','','','']});document.getElementById('newName').value='';render()}
+function del(i){if(confirm('Padam '+students[i].name+'?')){students.splice(i,1);render()}}
+function clearAll(){if(confirm('Padam semua murid?')){students=[];render()}}
+function save(){localStorage.setItem('tp_bi',JSON.stringify(students));alert('Dah save!')}
+document.getElementById('tarikh').valueAsDate=new Date();render();
+</script>
+</body>
+</html>
